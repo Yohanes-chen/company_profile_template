@@ -1,0 +1,107 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Livewire\Admin\HeroImageEditor;
+use App\Models\CompanySetting;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class HeroImageEditorTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_authenticated_admin_can_upload_and_save_a_hero_image(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create();
+        CompanySetting::query()->create([
+            'company_name' => 'Contoh Perusahaan',
+            'hero_title' => 'Judul hero',
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(HeroImageEditor::class)
+            ->call('openPicker')
+            ->assertSet('showPicker', true)
+            ->assertSee('1600 × 1200 px')
+            ->set('photo', UploadedFile::fake()->image('hero.png', 1600, 1200))
+            ->assertHasNoErrors()
+            ->call('save')
+            ->assertSet('showPicker', false)
+            ->assertSee('Gambar hero berhasil disimpan.');
+
+        $settings = CompanySetting::query()->firstOrFail();
+        $imagePath = str_replace('/storage/', '', (string) parse_url($settings->hero_image_url, PHP_URL_PATH));
+
+        $this->assertStringStartsWith('/storage/company-profile/', (string) parse_url($settings->hero_image_url, PHP_URL_PATH));
+        Storage::disk('public')->assertExists($imagePath);
+    }
+
+    public function test_hero_image_below_minimum_dimensions_is_rejected(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create();
+
+        Livewire::actingAs($admin)
+            ->test(HeroImageEditor::class)
+            ->call('openPicker')
+            ->set('photo', UploadedFile::fake()->image('too-small.png', 799, 500))
+            ->assertHasErrors(['photo' => 'dimensions'])
+            ->assertSee('Dimensi gambar harus minimal 800 × 500 px dan maksimal 6000 × 6000 px.');
+
+        $this->assertDatabaseCount('company_settings', 0);
+        Storage::disk('public')->assertDirectoryEmpty('company-profile');
+    }
+
+    public function test_hero_image_with_an_unsupported_format_is_rejected(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create();
+
+        Livewire::actingAs($admin)
+            ->test(HeroImageEditor::class)
+            ->call('openPicker')
+            ->set('photo', UploadedFile::fake()->create('unsafe.svg', 10, 'image/svg+xml'))
+            ->assertHasErrors(['photo' => 'image']);
+
+        $this->assertDatabaseCount('company_settings', 0);
+        Storage::disk('public')->assertDirectoryEmpty('company-profile');
+    }
+
+    public function test_hero_image_over_five_megabytes_is_rejected(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create();
+
+        Livewire::actingAs($admin)
+            ->test(HeroImageEditor::class)
+            ->call('openPicker')
+            ->set('photo', UploadedFile::fake()->image('large.png', 1600, 1200)->size(5121))
+            ->assertHasErrors(['photo' => 'max']);
+
+        $this->assertDatabaseCount('company_settings', 0);
+        Storage::disk('public')->assertDirectoryEmpty('company-profile');
+    }
+
+    public function test_unauthenticated_visitor_cannot_open_the_hero_image_editor(): void
+    {
+        Livewire::test(HeroImageEditor::class)->assertStatus(403);
+    }
+
+    public function test_client_cannot_modify_the_rendered_hero_image_url(): void
+    {
+        $admin = User::factory()->create();
+
+        $this->expectException(CannotUpdateLockedPropertyException::class);
+
+        Livewire::actingAs($admin)
+            ->test(HeroImageEditor::class, ['imageUrl' => 'https://example.com/hero.jpg'])
+            ->set('imageUrl', 'javascript:alert(1)');
+    }
+}

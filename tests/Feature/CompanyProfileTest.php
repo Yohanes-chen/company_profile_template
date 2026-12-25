@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Admin\InlineEditor;
 use App\Models\CompanySetting;
 use App\Models\ContactMessage;
 use App\Models\Service;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class CompanyProfileTest extends TestCase
@@ -36,7 +38,8 @@ class CompanyProfileTest extends TestCase
             ->assertSee('Contoh Perusahaan')
             ->assertSee('Solusi untuk bisnis')
             ->assertSee('Layanan aktif')
-            ->assertDontSee('Layanan tersembunyi');
+            ->assertDontSee('Layanan tersembunyi')
+            ->assertDontSee('Admin');
     }
 
     public function test_contact_form_stores_a_message(): void
@@ -60,6 +63,7 @@ class CompanyProfileTest extends TestCase
     public function test_admin_routes_require_authentication_and_allow_service_management(): void
     {
         $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
+        $this->get(route('admin.live-edit'))->assertRedirect(route('login'));
 
         $admin = User::factory()->create([
             'email' => 'admin@example.com',
@@ -81,6 +85,10 @@ class CompanyProfileTest extends TestCase
         ]);
 
         $this->get(route('admin.dashboard'))->assertOk()->assertSee('Ringkasan website');
+        $this->get(route('admin.live-edit'))
+            ->assertOk()
+            ->assertSee('Live Edit Website')
+            ->assertSee('Klik teks yang ingin diubah');
         $this->get(route('admin.settings.edit'))->assertOk()->assertSee('Pengaturan perusahaan');
         $this->get(route('admin.projects.index'))->assertOk()->assertSee('Portofolio');
     }
@@ -182,6 +190,28 @@ class CompanyProfileTest extends TestCase
         $this->assertDatabaseHas('contact_messages', [
             'id' => $message->id,
             'is_read' => true,
+        ]);
+    }
+
+    public function test_livewire_inline_editor_saves_company_content_for_authenticated_admin(): void
+    {
+        $admin = User::factory()->create();
+        CompanySetting::query()->create([
+            'company_name' => 'Contoh Perusahaan',
+            'hero_title' => 'Judul lama',
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(InlineEditor::class, ['field' => 'hero_title', 'value' => 'Judul lama'])
+            ->call('startEditing')
+            ->set('draft', 'Judul baru')
+            ->call('save')
+            ->assertSet('value', 'Judul baru')
+            ->assertSet('editing', false);
+
+        $this->assertDatabaseHas('company_settings', [
+            'company_name' => 'Contoh Perusahaan',
+            'hero_title' => 'Judul baru',
         ]);
     }
 }

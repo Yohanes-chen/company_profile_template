@@ -16,7 +16,7 @@
             <p class="sidebar-label">MENU</p>
             <nav class="admin-nav" aria-label="Navigasi dashboard">
                 <a class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}"><span>◫</span> Ringkasan</a>
-                <a class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.edit') }}"><span>⚙</span> Pengaturan</a>
+                <a class="{{ request()->routeIs('admin.live-edit') ? 'active' : '' }}" href="{{ route('admin.live-edit') }}" target="_blank" rel="noopener noreferrer"><span>✎</span> Live Edit Website</a>
                 <a class="{{ request()->routeIs('admin.services.*') ? 'active' : '' }}" href="{{ route('admin.services.index') }}"><span>✳</span> Layanan</a>
                 <a class="{{ request()->routeIs('admin.projects.*') ? 'active' : '' }}" href="{{ route('admin.projects.index') }}"><span>▧</span> Portofolio</a>
                 <a class="{{ request()->routeIs('admin.messages.*') ? 'active' : '' }}" href="{{ route('admin.messages.index') }}"><span>✉</span> Pesan masuk</a>

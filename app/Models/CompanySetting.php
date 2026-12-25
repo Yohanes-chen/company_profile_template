@@ -18,7 +18,14 @@ use Illuminate\Database\Eloquent\Model;
     'hero_image_url',
     'instagram_url',
     'linkedin_url',
+    'public_content',
 ])]
 class CompanySetting extends Model
 {
+    protected function casts(): array
+    {
+        return [
+            'public_content' => 'array',
+        ];
+    }
 }

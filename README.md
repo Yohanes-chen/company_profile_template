@@ -27,6 +27,7 @@ Template company profile berbasis Laravel 13 dan MySQL. Halaman publik menampilk
    composer install
    php artisan key:generate
    php artisan db:update nama_database
+   php artisan storage:link
    php artisan admin:create
    ```
 
@@ -105,6 +106,7 @@ File `.env`, `vendor/`, dan database SQLite lokal tidak ikut di-push.
 - **Layanan**: tambah, ubah, hapus, atur urutan, atau sembunyikan layanan.
 - **Portofolio**: tambah, ubah, hapus, atur urutan, atau sembunyikan proyek.
 - **Pesan masuk**: formulir kontak publik tersimpan di dashboard admin.
+- **Live Edit Website**: setelah login admin, edit teks yang tampil di halaman publik langsung dari `/admin/live-edit`. Ini mencakup teks profil, navigasi, judul bagian, tombol, label formulir, serta judul, kategori, dan deskripsi layanan maupun portofolio. Teks halaman umum disimpan di `company_settings.public_content`; data layanan dan portofolio disimpan pada data masing-masing. Klik teks yang ditandai, ubah nilainya, lalu simpan. Klik gambar hero untuk mengunggah JPG, PNG, atau WebP (maksimal 5 MB; minimal 800 × 500 px, maksimal 6000 × 6000 px; rekomendasi 1600 × 1200 px). Jalankan `php artisan storage:link` agar gambar yang diunggah dapat ditampilkan dari public storage.
 
 Data contoh pengaturan, layanan, dan portofolio dibuat oleh seeder. Ubah atau hapus melalui dashboard. Untuk menyesuaikan tampilan, mulai dari `resources/views/site/home.blade.php` dan `public/css/template.css`.
 

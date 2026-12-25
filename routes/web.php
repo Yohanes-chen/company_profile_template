@@ -1,11 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\AuthenticatedSessionController;
 use App\Http\Controllers\Admin\CompanySettingController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\ServiceController;
-use App\Http\Controllers\Admin\AuthenticatedSessionController;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +24,7 @@ Route::middleware('guest')->group(function (): void {
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): void {
     Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('home');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/live-edit', [SiteController::class, 'liveEdit'])->name('live-edit');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
     Route::get('/settings', [CompanySettingController::class, 'edit'])->name('settings.edit');

@@ -14,12 +14,26 @@ class SiteController extends Controller
 {
     public function index(): View
     {
+        return $this->home(false);
+    }
+
+    public function liveEdit(): View
+    {
+        return $this->home(true);
+    }
+
+    private function home(bool $liveEdit): View
+    {
         $settings = CompanySetting::query()->first();
+        $staticContent = $settings?->public_content ?? [];
+        $staticContent['contact.title'] ??= "Ada ide?\nMari bicarakan.";
 
         return view('site.home', [
             'settings' => $settings,
+            'staticContent' => $staticContent,
             'services' => Service::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
             'projects' => Project::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
+            'liveEdit' => $liveEdit,
         ]);
     }
 
