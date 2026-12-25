@@ -48,6 +48,8 @@ Template company profile berbasis Laravel 13 dan MySQL. Halaman publik menampilk
 
 Command ini tidak menyalin data dari database lain. Akun MySQL/MariaDB yang digunakan harus memiliki izin `CREATE DATABASE`. Jika hanya ingin membuat database sesuai nama yang sudah ada di `.env`, gunakan `php artisan db:create`, lalu jalankan `php artisan migrate --seed`.
 
+Tabel baru menggunakan InnoDB agar tidak bergantung pada engine default MySQL/MariaDB. Jika migrasi sebelumnya gagal dan meninggalkan tabel parsial, gunakan nama database baru untuk mencoba kembali; jangan hapus database yang sudah berisi data penting.
+
 `php artisan admin:create` meminta nama, email, dan kata sandi secara interaktif. Akun admin tidak dibuat otomatis dan tidak ada kata sandi bawaan.
 
 ## Push proyek ke GitHub

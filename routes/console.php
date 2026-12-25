@@ -119,12 +119,20 @@ Artisan::command('db:update {name}', function (string $name) {
     }
 
     $databaseConfigKey = "database.connections.{$driver}.database";
+    $engineConfigKey = "database.connections.{$driver}.engine";
     $originalDatabase = config($databaseConfigKey);
-    config([$databaseConfigKey => $name]);
+    $originalEngine = config($engineConfigKey);
+    config([
+        $databaseConfigKey => $name,
+        $engineConfigKey => 'InnoDB',
+    ]);
     DB::purge($driver);
 
     if ($this->call('db:create') !== 0) {
-        config([$databaseConfigKey => $originalDatabase]);
+        config([
+            $databaseConfigKey => $originalDatabase,
+            $engineConfigKey => $originalEngine,
+        ]);
         DB::purge($driver);
 
         return 1;
