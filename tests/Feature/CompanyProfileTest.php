@@ -1,0 +1,187 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\CompanySetting;
+use App\Models\ContactMessage;
+use App\Models\Service;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CompanyProfileTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_homepage_shows_company_content_and_only_active_items(): void
+    {
+        CompanySetting::query()->create([
+            'company_name' => 'Contoh Perusahaan',
+            'hero_title' => 'Solusi untuk bisnis',
+        ]);
+        Service::query()->create([
+            'title' => 'Layanan aktif',
+            'description' => 'Deskripsi layanan aktif.',
+            'is_active' => true,
+        ]);
+        Service::query()->create([
+            'title' => 'Layanan tersembunyi',
+            'description' => 'Deskripsi layanan tersembunyi.',
+            'is_active' => false,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Contoh Perusahaan')
+            ->assertSee('Solusi untuk bisnis')
+            ->assertSee('Layanan aktif')
+            ->assertDontSee('Layanan tersembunyi');
+    }
+
+    public function test_contact_form_stores_a_message(): void
+    {
+        $this->post(route('contact.store'), [
+            'name' => 'Ayu',
+            'email' => 'ayu@example.com',
+            'phone' => '+628123456789',
+            'subject' => 'Kerja sama',
+            'message' => 'Saya ingin membahas proyek baru.',
+        ])->assertRedirect(route('home').'#contact');
+
+        $this->assertDatabaseHas('contact_messages', [
+            'name' => 'Ayu',
+            'email' => 'ayu@example.com',
+            'subject' => 'Kerja sama',
+            'is_read' => false,
+        ]);
+    }
+
+    public function test_admin_routes_require_authentication_and_allow_service_management(): void
+    {
+        $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
+
+        $admin = User::factory()->create([
+            'email' => 'admin@example.com',
+            'password' => 'secure-password',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.services.store'), [
+                'title' => 'Konsultasi',
+                'description' => 'Pendampingan bisnis.',
+                'sort_order' => 1,
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.services.index'));
+
+        $this->assertDatabaseHas('services', [
+            'title' => 'Konsultasi',
+            'is_active' => true,
+        ]);
+
+        $this->get(route('admin.dashboard'))->assertOk()->assertSee('Ringkasan website');
+        $this->get(route('admin.settings.edit'))->assertOk()->assertSee('Pengaturan perusahaan');
+        $this->get(route('admin.projects.index'))->assertOk()->assertSee('Portofolio');
+    }
+
+    public function test_admin_can_sign_in_with_the_created_account(): void
+    {
+        User::factory()->create([
+            'email' => 'admin@example.com',
+            'password' => 'secure-password',
+        ]);
+
+        $this->post(route('admin.login.store'), [
+            'email' => 'admin@example.com',
+            'password' => 'secure-password',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->get(route('admin.dashboard'))->assertOk();
+    }
+
+    public function test_admin_can_save_company_settings_before_a_settings_row_exists(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->put(route('admin.settings.update'), [
+                'company_name' => 'Perusahaan Baru',
+                'hero_title' => 'Mulai bertumbuh.',
+                'email' => 'halo@example.com',
+            ])
+            ->assertRedirect(route('admin.settings.edit'));
+
+        $this->assertDatabaseHas('company_settings', [
+            'company_name' => 'Perusahaan Baru',
+            'hero_title' => 'Mulai bertumbuh.',
+            'email' => 'halo@example.com',
+        ]);
+    }
+
+    public function test_running_the_seeder_again_preserves_custom_company_content(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        CompanySetting::query()->firstOrFail()->update(['company_name' => 'Konten Kustom']);
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame('Konten Kustom', CompanySetting::query()->firstOrFail()->company_name);
+        $this->assertSame(3, Service::query()->count());
+    }
+
+    public function test_database_creation_command_rejects_an_invalid_database_name(): void
+    {
+        $defaultConnection = config('database.default');
+        $mysqlDatabase = config('database.connections.mysql.database');
+
+        try {
+            config([
+                'database.default' => 'mysql',
+                'database.connections.mysql.database' => 'invalid database name',
+            ]);
+
+            $this->artisan('db:create')
+                ->expectsOutput('Nama database di DB_DATABASE tidak valid. Gunakan maksimal 64 karakter: huruf, angka, _, $, atau -.')
+                ->assertExitCode(1);
+        } finally {
+            config([
+                'database.default' => $defaultConnection,
+                'database.connections.mysql.database' => $mysqlDatabase,
+            ]);
+        }
+    }
+
+    public function test_database_update_command_rejects_an_invalid_database_name(): void
+    {
+        $defaultConnection = config('database.default');
+
+        try {
+            config(['database.default' => 'mysql']);
+
+            $this->artisan('db:update', ['name' => 'invalid database name'])
+                ->expectsOutput('Nama database tidak valid. Gunakan maksimal 64 karakter: huruf, angka, _ atau -.')
+                ->assertExitCode(1);
+        } finally {
+            config(['database.default' => $defaultConnection]);
+        }
+    }
+
+    public function test_contact_message_is_marked_as_read_when_opened_by_admin(): void
+    {
+        $admin = User::factory()->create();
+        $message = ContactMessage::query()->create([
+            'name' => 'Ayu',
+            'email' => 'ayu@example.com',
+            'message' => 'Halo.',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.messages.show', $message))
+            ->assertOk()
+            ->assertSee('Ayu');
+
+        $this->assertDatabaseHas('contact_messages', [
+            'id' => $message->id,
+            'is_read' => true,
+        ]);
+    }
+}
