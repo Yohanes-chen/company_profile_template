@@ -20,6 +20,7 @@
                 <a class="{{ request()->routeIs('admin.services.*') ? 'active' : '' }}" href="{{ route('admin.services.index') }}"><span>✳</span> Layanan</a>
                 <a class="{{ request()->routeIs('admin.projects.*') ? 'active' : '' }}" href="{{ route('admin.projects.index') }}"><span>▧</span> Portofolio</a>
                 <a class="{{ request()->routeIs('admin.messages.*') ? 'active' : '' }}" href="{{ route('admin.messages.index') }}"><span>✉</span> Pesan masuk</a>
+                <a class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.edit') }}"><span>⚙</span> Pengaturan</a>
             </nav>
             <div class="sidebar-bottom">
                 <a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer">Lihat website <span>↗</span></a>

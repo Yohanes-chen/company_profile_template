@@ -59,6 +59,7 @@ class InlineEditor extends Component
         'form.subject_optional' => ['nullable', 'string', 'max:40'],
         'form.message' => ['nullable', 'string', 'max:80'],
         'form.submit' => ['nullable', 'string', 'max:120'],
+        'social.whatsapp' => ['nullable', 'string', 'max:80'],
         'social.instagram' => ['nullable', 'string', 'max:80'],
         'social.linkedin' => ['nullable', 'string', 'max:80'],
         'footer.copyright' => ['nullable', 'string', 'max:180'],

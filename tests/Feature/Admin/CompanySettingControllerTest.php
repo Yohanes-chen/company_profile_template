@@ -161,4 +161,80 @@ class CompanySettingControllerTest extends TestCase
         $this->assertDatabaseCount('company_settings', 0);
         Storage::disk('public')->assertDirectoryEmpty('company-profile');
     }
+
+    public function test_whatsapp_button_appears_once_the_number_is_saved(): void
+    {
+        $admin = User::factory()->create();
+        $data = ['company_name' => 'Studio & Rekan', 'hero_title' => 'Mulai bertumbuh.'];
+
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update'), $data)
+            ->assertSessionHasNoErrors();
+        $this->get(route('home'))->assertOk()->assertDontSee('wa.me', false);
+
+        foreach (['0812-3456-7890', '+62 812 3456 7890', '+62 (0)812 3456 7890', '0062 812 3456 7890'] as $number) {
+            $this->put(route('admin.settings.update'), [...$data, 'whatsapp_number' => $number])
+                ->assertSessionHasNoErrors();
+            $this->assertSame('6281234567890', CompanySetting::query()->firstOrFail()->whatsapp_number);
+        }
+
+        $this->get(route('home'))->assertOk()->assertSee(
+            'https://wa.me/6281234567890?text=Halo%20Studio%20%26%20Rekan%2C%20saya%20ingin%20bertanya%20tentang%20layanan%20Anda.',
+            false,
+        );
+
+        $this->put(route('admin.settings.update'), [...$data, 'whatsapp_number' => '+6281234567890', 'whatsapp_message' => 'Halo kak!'])
+            ->assertSessionHasNoErrors();
+        $this->get(route('home'))->assertSee('https://wa.me/6281234567890?text=Halo%20kak%21', false);
+    }
+
+    public function test_invalid_whatsapp_number_is_rejected(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        foreach (['hubungi saya', '0812'] as $number) {
+            $this->put(route('admin.settings.update'), [
+                'company_name' => 'Perusahaan Baru',
+                'hero_title' => 'Mulai bertumbuh.',
+                'whatsapp_number' => $number,
+            ])->assertSessionHasErrors('whatsapp_number');
+        }
+
+        $this->assertDatabaseCount('company_settings', 0);
+    }
+
+    public function test_share_image_can_be_uploaded_and_reset_to_the_default(): void
+    {
+        Storage::fake('public');
+        $data = ['company_name' => 'Studio Baru', 'tagline' => 'Desain yang tenang', 'hero_title' => 'Mulai bertumbuh.'];
+
+        $this->actingAs(User::factory()->create())
+            ->put(route('admin.settings.update'), [...$data, 'share_image' => UploadedFile::fake()->image('share.jpg', 1200, 630)])
+            ->assertSessionHasNoErrors();
+
+        $imageUrl = CompanySetting::query()->firstOrFail()->share_image_url;
+        $path = str_replace('/storage/', '', (string) parse_url($imageUrl, PHP_URL_PATH));
+        Storage::disk('public')->assertExists($path);
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('<meta property="og:title" content="Studio Baru — Desain yang tenang">', false)
+            ->assertSee('<meta property="og:image" content="'.url($imageUrl).'">', false);
+
+        $this->put(route('admin.settings.update'), [...$data, 'remove_share_image' => '1'])->assertSessionHasNoErrors();
+
+        $this->assertNull(CompanySetting::query()->firstOrFail()->share_image_url);
+        Storage::disk('public')->assertMissing($path);
+        $this->get(route('home'))->assertSee('<meta property="og:image" content="'.asset('images/share-default.jpg').'">', false);
+    }
+
+    public function test_share_image_too_large_for_whatsapp_is_rejected(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->put(route('admin.settings.update'), [
+                'company_name' => 'Perusahaan Baru',
+                'hero_title' => 'Mulai bertumbuh.',
+                'share_image' => UploadedFile::fake()->image('share.jpg', 1200, 630)->size(601),
+            ])
+            ->assertSessionHasErrors('share_image');
+    }
 }

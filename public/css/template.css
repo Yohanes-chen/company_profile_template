@@ -184,6 +184,10 @@ h1, h2, h3 { font-family: var(--font-display); }
 .admin-form .illustration-options input { position: absolute; width: 1px; padding: 0; opacity: 0; }
 .illustration-options [data-illustration], .illustration-none { width: 100%; pointer-events: none; }
 .illustration-options .field-error { grid-column: 1 / -1; }
+.share-preview { max-width: 420px; overflow: hidden; border: 1px solid #dfe5e1; border-radius: 8px; }
+.share-preview img { display: block; width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; }
+.share-preview > div { display: grid; gap: 4px; padding: 12px 14px; font-size: 13px; line-height: 1.45; }
+.share-preview small { color: #66736d; }
 .form-section-heading { padding-top: 4px; border-top: 1px solid #edf0ee; }
 .form-section-heading:first-child { padding-top: 0; border: 0; }
 .checkbox-label { display: flex !important; align-items: center; gap: 9px !important; color: #52615b; }
