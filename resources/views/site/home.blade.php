@@ -89,8 +89,11 @@
                 </div>
                 <div class="wrap deck" data-deck>
                     @forelse ($services as $index => $service)
-                        <article class="deck-card" style="--i: {{ $index }}">
+                        <article @class(['deck-card', 'deck-card-illustrated' => $service->illustration]) style="--i: {{ $index }}">
                             <span class="deck-number">@if ($liveEdit) @livewire('admin.inline-editor', ['recordType' => 'service', 'recordId' => $service->id, 'field' => 'icon', 'value' => $service->icon ?: sprintf('%02d', $index + 1)], key('service-icon-'.$service->id)) @else {{ $service->icon ?: sprintf('%02d', $index + 1) }} @endif</span>
+                            @if ($service->illustration)
+                                <div class="deck-figure" data-illustration="{{ $service->illustration }}" aria-hidden="true"></div>
+                            @endif
                             <h3>@if ($liveEdit) @livewire('admin.inline-editor', ['recordType' => 'service', 'recordId' => $service->id, 'field' => 'title', 'value' => $service->title], key('service-title-'.$service->id)) @else {{ $service->title }} @endif</h3>
                             <p>@if ($liveEdit) @livewire('admin.inline-editor', ['recordType' => 'service', 'recordId' => $service->id, 'field' => 'description', 'value' => $service->description], key('service-description-'.$service->id)) @else {{ $service->description }} @endif</p>
                         </article>

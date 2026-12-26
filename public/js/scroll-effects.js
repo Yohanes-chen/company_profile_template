@@ -84,7 +84,12 @@ function splitWords(element) {
 function pinWhenItFits(scene) {
     scene.element.classList.add('is-pinned');
 
-    if (scene.stage.scrollHeight > scene.stage.clientHeight + 1) {
+    const { stage } = scene;
+    const floor = stage.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(stage).paddingBottom);
+    const reachesDock = [...stage.querySelectorAll('.hero-copy, .deck, .gallery-card')]
+        .some((element) => element.getBoundingClientRect().bottom > floor + 1);
+
+    if (reachesDock || stage.scrollHeight > stage.clientHeight + 1) {
         scene.element.classList.remove('is-pinned');
     }
 

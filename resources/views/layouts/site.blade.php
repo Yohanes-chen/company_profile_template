@@ -11,6 +11,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/template.css') }}">
     <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+    @if ($services->contains(fn ($service) => filled($service->illustration)))
+        <script type="module" src="{{ asset('js/service-illustrations.js') }}"></script>
+    @endif
     @if ($liveEdit ?? false)
         @livewireStyles
     @else

@@ -175,6 +175,15 @@ h1, h2, h3 { font-family: var(--font-display); }
 .admin-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
 .form-span { grid-column: 1 / -1; }
 .admin-image-preview { max-width: 200px; max-height: 120px; object-fit: contain; }
+.illustration-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.illustration-options legend { margin-bottom: 8px; padding: 0; font-size: 12px; font-weight: 600; }
+.admin-form .illustration-options label { position: relative; align-content: end; justify-items: center; gap: 6px; padding: 9px 7px; border: 1px solid #dfe5e1; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 500; text-align: center; }
+.admin-form .illustration-options label:hover { border-color: #93aa79; }
+.admin-form .illustration-options label:has(:checked) { border-color: #64833b; box-shadow: inset 0 0 0 1px #64833b; }
+.admin-form .illustration-options label:has(:focus-visible) { outline: 3px solid rgba(166, 201, 91, .5); }
+.admin-form .illustration-options input { position: absolute; width: 1px; padding: 0; opacity: 0; }
+.illustration-options [data-illustration], .illustration-none { width: 100%; pointer-events: none; }
+.illustration-options .field-error { grid-column: 1 / -1; }
 .form-section-heading { padding-top: 4px; border-top: 1px solid #edf0ee; }
 .form-section-heading:first-child { padding-top: 0; border: 0; }
 .checkbox-label { display: flex !important; align-items: center; gap: 9px !important; color: #52615b; }

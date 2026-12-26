@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ServiceController extends Controller
@@ -57,7 +58,10 @@ class ServiceController extends Controller
             'title' => ['required', 'string', 'max:120'],
             'description' => ['required', 'string', 'max:3000'],
             'icon' => ['nullable', 'string', 'max:40'],
+            'illustration' => ['nullable', 'string', Rule::in(array_keys(Service::ILLUSTRATIONS))],
             'sort_order' => ['required', 'integer', 'min:0', 'max:9999'],
+        ], [
+            'illustration.in' => 'Pilih salah satu ilustrasi yang tersedia.',
         ]);
         $data['is_active'] = $request->boolean('is_active');
 

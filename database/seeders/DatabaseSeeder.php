@@ -29,9 +29,9 @@ class DatabaseSeeder extends Seeder
         ]);
 
         foreach ([
-            ['title' => 'Strategi Digital', 'description' => 'Rencana digital yang dirancang sesuai tujuan dan kebutuhan bisnis Anda.', 'icon' => '01'],
-            ['title' => 'Desain & Branding', 'description' => 'Identitas dan pengalaman visual yang konsisten untuk memperkuat brand.', 'icon' => '02'],
-            ['title' => 'Pengembangan Web', 'description' => 'Website cepat, responsif, dan mudah dikembangkan bersama bisnis Anda.', 'icon' => '03'],
+            ['title' => 'Strategi Digital', 'description' => 'Rencana digital yang dirancang sesuai tujuan dan kebutuhan bisnis Anda.', 'icon' => '01', 'illustration' => 'plot'],
+            ['title' => 'Desain & Branding', 'description' => 'Identitas dan pengalaman visual yang konsisten untuk memperkuat brand.', 'icon' => '02', 'illustration' => 'exploded'],
+            ['title' => 'Pengembangan Web', 'description' => 'Website cepat, responsif, dan mudah dikembangkan bersama bisnis Anda.', 'icon' => '03', 'illustration' => 'laptop'],
         ] as $index => $service) {
             Service::query()->firstOrCreate(['title' => $service['title']], [
                 ...$service,
