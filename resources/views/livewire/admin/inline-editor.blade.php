@@ -14,7 +14,7 @@
         </span>
     @else
         <button type="button" class="inline-editor-trigger" wire:click="startEditing" title="Klik untuk mengedit konten">
-            {{ $value !== '' ? $value : 'Klik untuk menambahkan konten' }}
+            <span class="inline-editor-value">{{ $value !== '' ? $value : 'Klik untuk menambahkan konten' }}</span>
             @if ($saved)<span class="inline-editor-saved">Tersimpan</span>@endif
         </button>
     @endif

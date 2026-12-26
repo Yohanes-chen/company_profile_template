@@ -1,17 +1,5 @@
 <div class="hero-image-editor">
-    <div class="hero-visual" @if ($imageUrl !== '') style="background-image: linear-gradient(135deg, rgba(20, 42, 38, .08), rgba(20, 42, 38, .28)), url('{{ $imageUrl }}')" @endif>
-        <div class="hero-visual-top">
-            <span>@livewire('admin.inline-editor', ['recordType' => 'content', 'field' => 'hero.visual_idea', 'value' => $staticContent['hero.visual_idea'] ?? 'IDEA'], key('public-text-hero-visual-idea'))</span>
-            <span>—</span>
-            <span>@livewire('admin.inline-editor', ['recordType' => 'content', 'field' => 'hero.visual_impact', 'value' => $staticContent['hero.visual_impact'] ?? 'IMPACT'], key('public-text-hero-visual-impact'))</span>
-        </div>
-        <div class="hero-orbit orbit-one"></div>
-        <div class="hero-orbit orbit-two"></div>
-        <div class="hero-visual-bottom">
-            <span class="hero-symbol">✳</span>
-            <span>@livewire('admin.inline-editor', ['recordType' => 'content', 'field' => 'hero.visual_caption', 'value' => $staticContent['hero.visual_caption'] ?? "Berpikir lebih jauh.\nMenciptakan lebih baik."], key('public-text-hero-visual-caption'))</span>
-        </div>
-        <span class="hero-visual-index">@livewire('admin.inline-editor', ['recordType' => 'content', 'field' => 'hero.visual_index', 'value' => $staticContent['hero.visual_index'] ?? '01 / 04'], key('public-text-hero-visual-index'))</span>
+    <div class="hero-frame" @if ($imageUrl !== '') style="background-image: url('{{ $imageUrl }}')" @endif>
         <button type="button" class="hero-image-edit-trigger" wire:click="openPicker" aria-label="Klik untuk memilih atau mengganti gambar hero">
             <span>{{ $imageUrl === '' ? 'Pilih gambar hero' : 'Klik untuk mengganti gambar' }}</span>
         </button>
