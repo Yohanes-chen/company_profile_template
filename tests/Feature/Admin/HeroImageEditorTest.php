@@ -69,6 +69,68 @@ class HeroImageEditorTest extends TestCase
         Storage::disk('public')->assertExists($newImagePath);
     }
 
+    public function test_admin_can_choose_the_3d_object_without_losing_other_public_copy(): void
+    {
+        $settings = CompanySetting::query()->create([
+            'company_name' => 'Contoh Perusahaan',
+            'hero_title' => 'Judul hero',
+            'public_content' => ['nav.about' => 'Profil'],
+        ]);
+
+        Livewire::actingAs(User::factory()->create())
+            ->test(HeroImageEditor::class)
+            ->call('openPicker')
+            ->set('selectedObject', 'bowl')
+            ->call('saveObject')
+            ->assertHasNoErrors()
+            ->assertSet('showPicker', false)
+            ->assertSee('Objek 3D hero berhasil disimpan.');
+
+        $this->assertEquals(
+            ['nav.about' => 'Profil', 'hero.object' => 'bowl'],
+            $settings->refresh()->public_content,
+        );
+        $this->get(route('home'))->assertOk()->assertSee('data-object="bowl" data-tint="#f2dc8c" data-hero-slot', false);
+    }
+
+    public function test_unknown_3d_object_is_rejected(): void
+    {
+        Livewire::actingAs(User::factory()->create())
+            ->test(HeroImageEditor::class)
+            ->set('selectedObject', 'cube')
+            ->call('saveObject')
+            ->assertHasErrors('selectedObject');
+
+        $this->assertDatabaseCount('company_settings', 0);
+    }
+
+    public function test_removing_the_hero_image_deletes_the_local_file_and_brings_back_the_3d_object(): void
+    {
+        Storage::fake('public');
+        $imagePath = 'company-profile/hero.png';
+        Storage::disk('public')->put($imagePath, 'hero image');
+        $imageUrl = Storage::disk('public')->url($imagePath);
+        $settings = CompanySetting::query()->create([
+            'company_name' => 'Contoh Perusahaan',
+            'hero_title' => 'Judul hero',
+            'hero_image_url' => $imageUrl,
+        ]);
+
+        Livewire::actingAs(User::factory()->create())
+            ->test(HeroImageEditor::class, ['imageUrl' => $imageUrl])
+            ->call('openPicker')
+            ->assertSee('Hapus gambar')
+            ->call('removeImage')
+            ->assertSet('imageUrl', '')
+            ->assertSet('showPicker', true)
+            ->assertSee('Gambar hero sudah dihapus.')
+            ->assertSee('Objek 3D');
+
+        $this->assertNull($settings->refresh()->hero_image_url);
+        Storage::disk('public')->assertMissing($imagePath);
+        $this->get(route('home'))->assertOk()->assertSee('data-hero-slot', false);
+    }
+
     public function test_hero_image_below_minimum_dimensions_is_rejected(): void
     {
         Storage::fake('public');

@@ -53,7 +53,7 @@
                 @elseif ($settings?->hero_image_url)
                     <div class="hero-frame" data-hero-frame style="background-image: url('{{ $settings->hero_image_url }}')"></div>
                 @else
-                    <div class="object-slot" data-object="ring" data-tint="#f2dc8c" data-hero-slot></div>
+                    <div class="object-slot" data-object="{{ $settings?->heroObject() ?? \App\Models\CompanySetting::DEFAULT_HERO_OBJECT }}" data-tint="#f2dc8c" data-hero-slot></div>
                 @endif
 
                 <div class="hero-foot" data-hero-foot>

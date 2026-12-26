@@ -7,6 +7,7 @@ use App\Models\Project;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -45,14 +46,24 @@ class HeroImageEditor extends Component
     #[Locked]
     public string $imageUrl = '';
 
+    #[Locked]
+    public string $currentObject = CompanySetting::DEFAULT_HERO_OBJECT;
+
+    public string $selectedObject = CompanySetting::DEFAULT_HERO_OBJECT;
+
     public bool $showPicker = false;
 
     public bool $saved = false;
+
+    #[Locked]
+    public string $savedMessage = '';
 
     public function mount(?string $imageUrl = null): void
     {
         $this->ensureAuthorized();
         $this->imageUrl = $imageUrl ?? '';
+        $this->currentObject = CompanySetting::query()->first()?->heroObject() ?? CompanySetting::DEFAULT_HERO_OBJECT;
+        $this->selectedObject = $this->currentObject;
     }
 
     public function openPicker(): void
@@ -66,6 +77,7 @@ class HeroImageEditor extends Component
     {
         $this->ensureAuthorized();
         $this->showPicker = false;
+        $this->selectedObject = $this->currentObject;
         $this->reset('photo');
         $this->resetValidation();
     }
@@ -94,9 +106,60 @@ class HeroImageEditor extends Component
         $this->deleteUnusedStoredImage($oldImageUrl);
         $this->imageUrl = $settings->hero_image_url;
         $this->showPicker = false;
-        $this->saved = true;
+        $this->markSaved('Gambar hero berhasil disimpan.');
         $this->reset('photo');
         $this->resetValidation();
+    }
+
+    public function saveObject(): void
+    {
+        $this->ensureAuthorized();
+        $this->validate(
+            ['selectedObject' => ['required', 'string', Rule::in(array_keys(CompanySetting::HERO_OBJECTS))]],
+            ['selectedObject.*' => 'Pilih salah satu objek 3D yang tersedia.'],
+        );
+
+        $settings = CompanySetting::query()->first() ?? new CompanySetting(self::DEFAULTS);
+        $settings->public_content = [
+            ...($settings->public_content ?? []),
+            'hero.object' => $this->selectedObject,
+        ];
+
+        if (! $settings->save()) {
+            throw new RuntimeException('Gagal menyimpan objek 3D hero ke pengaturan perusahaan.');
+        }
+
+        $this->currentObject = $this->selectedObject;
+        $this->showPicker = false;
+        $this->markSaved('Objek 3D hero berhasil disimpan.');
+    }
+
+    /** Dialog tetap terbuka supaya admin bisa langsung memilih objek 3D pengganti. */
+    public function removeImage(): void
+    {
+        $this->ensureAuthorized();
+        $settings = CompanySetting::query()->first();
+        $oldImageUrl = $settings?->hero_image_url;
+
+        if ($settings !== null) {
+            $settings->hero_image_url = null;
+
+            if (! $settings->save()) {
+                throw new RuntimeException('Gagal menghapus gambar hero dari pengaturan perusahaan.');
+            }
+        }
+
+        $this->deleteUnusedStoredImage($oldImageUrl);
+        $this->imageUrl = '';
+        $this->markSaved('Gambar hero sudah dihapus.');
+        $this->reset('photo');
+        $this->resetValidation();
+    }
+
+    private function markSaved(string $message): void
+    {
+        $this->saved = true;
+        $this->savedMessage = $message;
     }
 
     private function deleteUnusedStoredImage(?string $imageUrl): void

@@ -39,11 +39,11 @@ const shapes = {
         tilt: [0.95, 0.5],
         point: (u, v) => {
             const angle = v - Math.PI / 2;
-            const wide = 0.37 * Math.cos(angle);
-            const thin = 0.12 * Math.sin(angle);
+            const wide = 0.29 * Math.cos(angle);
+            const thin = 0.135 * Math.sin(angle);
             const twist = u * 1.5 + Math.PI / 2;
 
-            return around(0.62 + wide * Math.cos(twist) - thin * Math.sin(twist), wide * Math.sin(twist) + thin * Math.cos(twist), u);
+            return around(0.67 + wide * Math.cos(twist) - thin * Math.sin(twist), wide * Math.sin(twist) + thin * Math.cos(twist), u);
         },
     },
     bowl: {
