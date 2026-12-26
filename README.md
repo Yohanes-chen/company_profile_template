@@ -2,6 +2,8 @@
 
 Template company profile berbasis Laravel 13 dan MySQL. Halaman publik menampilkan profil perusahaan, layanan, portofolio, dan formulir kontak. Konten dapat dikelola melalui dashboard admin.
 
+> **Sebelum deploy atau diserahkan ke klien:** isi `APPEARANCE_EDITOR=false` di `.env` proyek klien. Lihat [Sebelum diserahkan ke klien](#sebelum-diserahkan-ke-klien).
+
 ## Prasyarat
 
 - PHP 8.3 atau lebih baru, dengan ekstensi PDO MySQL
@@ -109,6 +111,22 @@ File `.env`, `vendor/`, dan database SQLite lokal tidak ikut di-push.
 - **Live Edit Website**: setelah login admin, edit teks yang tampil di halaman publik langsung dari `/admin/live-edit`. Ini mencakup teks profil, navigasi, judul bagian, tombol, label formulir, serta judul, kategori, dan deskripsi layanan maupun portofolio. Teks halaman umum disimpan di `company_settings.public_content`; data layanan dan portofolio disimpan pada data masing-masing. Klik teks yang ditandai, ubah nilainya, lalu simpan. Gambar hero juga dapat diganti dari halaman ini. Saat gambar lokal diganti, file lama dihapus jika sudah tidak digunakan; URL eksternal dan gambar yang masih dipakai tetap dipertahankan. Jalankan `php artisan storage:link` agar gambar yang diunggah dapat ditampilkan dari public storage.
 
 Data contoh pengaturan, layanan, dan portofolio dibuat oleh seeder. Ubah atau hapus melalui dashboard. Untuk menyesuaikan tampilan, mulai dari `resources/views/site/home.blade.php` dan `public/css/template.css`.
+
+## Sebelum diserahkan ke klien
+
+Selesaikan warna, font, dan bagian di menu **Tampilan**, lalu ubah `.env` proyek klien di server:
+
+- [ ] `APPEARANCE_EDITOR=false`: menu Tampilan hilang, jadi klien hanya bisa mengubah isi, bukan desainnya.
+- [ ] `APP_URL=https://domain-klien.com`: supaya gambar yang diunggah tampil dengan alamat yang benar.
+- [ ] `APP_ENV=production` dan `APP_DEBUG=false`: supaya detail error tidak terlihat pengunjung.
+
+Setelah mengubah `.env`, jalankan:
+
+```bash
+php artisan optimize:clear
+```
+
+Kalau tampilannya perlu diubah lagi, isi `APPEARANCE_EDITOR=true` untuk sementara.
 
 ## Pengujian
 
