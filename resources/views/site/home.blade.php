@@ -95,7 +95,7 @@
         </section>
 
         <section class="section section-about" id="about">
-            <div class="container about-grid">
+            <div class="container about-grid" data-scroll-reveal>
                 <div>
                     <p class="eyebrow"><x-site-text field="about.label" :value="$staticContent['about.label'] ?? '01 — Tentang kami'" :live-edit="$liveEdit" /></p>
                     <h2>@if ($liveEdit) @livewire('admin.inline-editor', ['field' => 'tagline', 'value' => $settings?->tagline ?? 'Bertumbuh bersama, menciptakan perubahan.'], key('about-tagline')) @else {{ $settings?->tagline ?? 'Bertumbuh bersama, menciptakan perubahan.' }} @endif</h2>
@@ -113,7 +113,7 @@
 
         <section class="section section-services" id="services">
             <div class="container">
-                <div class="section-heading">
+                <div class="section-heading" data-scroll-reveal>
                     <div>
                         <p class="eyebrow"><x-site-text field="services.label" :value="$staticContent['services.label'] ?? '02 — Yang kami lakukan'" :live-edit="$liveEdit" /></p>
                         <h2 class="pre-line"><x-site-text field="services.title" :value="$staticContent['services.title'] ?? 'Layanan untuk langkah'.PHP_EOL.'berikutnya.'" :live-edit="$liveEdit" /></h2>
@@ -122,7 +122,7 @@
                 </div>
                 <div class="service-grid">
                     @forelse ($services as $index => $service)
-                        <article class="service-card">
+                        <article class="service-card" data-scroll-reveal>
                             <span class="service-number">@if ($liveEdit) @livewire('admin.inline-editor', ['recordType' => 'service', 'recordId' => $service->id, 'field' => 'icon', 'value' => $service->icon ?: sprintf('%02d', $index + 1)], key('service-icon-'.$service->id)) @else {{ $service->icon ?: sprintf('%02d', $index + 1) }} @endif</span>
                             <h3>@if ($liveEdit) @livewire('admin.inline-editor', ['recordType' => 'service', 'recordId' => $service->id, 'field' => 'title', 'value' => $service->title], key('service-title-'.$service->id)) @else {{ $service->title }} @endif</h3>
                             <p>@if ($liveEdit) @livewire('admin.inline-editor', ['recordType' => 'service', 'recordId' => $service->id, 'field' => 'description', 'value' => $service->description], key('service-description-'.$service->id)) @else {{ $service->description }} @endif</p>
@@ -137,7 +137,7 @@
 
         <section class="section section-projects" id="projects">
             <div class="container">
-                <div class="section-heading">
+                <div class="section-heading" data-scroll-reveal>
                     <div>
                         <p class="eyebrow"><x-site-text field="projects.label" :value="$staticContent['projects.label'] ?? '03 — Pilihan karya'" :live-edit="$liveEdit" /></p>
                         <h2 class="pre-line"><x-site-text field="projects.title" :value="$staticContent['projects.title'] ?? 'Ide yang menjadi'.PHP_EOL.'kenyataan.'" :live-edit="$liveEdit" /></h2>
@@ -146,7 +146,7 @@
                 </div>
                 <div class="project-grid">
                     @forelse ($projects as $index => $project)
-                        <article class="project-card project-tone-{{ ($index % 3) + 1 }}">
+                        <article class="project-card project-tone-{{ ($index % 3) + 1 }}" data-scroll-reveal>
                             <div class="project-art">
                                 @if ($project->image_url)
                                     <img src="{{ $project->image_url }}" alt="{{ $project->title }}" loading="lazy">
@@ -179,7 +179,7 @@
         </section>
 
         <section class="contact-section" id="contact">
-            <div class="container contact-grid">
+            <div class="container contact-grid" data-scroll-reveal>
                 <div class="contact-intro">
                     <p class="eyebrow eyebrow-light"><x-site-text field="contact.label" :value="$staticContent['contact.label'] ?? '04 — Mari terhubung'" :live-edit="$liveEdit" /></p>
                     <h2 class="pre-line"><x-site-text field="contact.title" :value="$staticContent['contact.title']" :live-edit="$liveEdit" /></h2>
