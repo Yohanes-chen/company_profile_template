@@ -6,6 +6,7 @@ use App\Models\CompanySetting;
 use App\Models\ContactMessage;
 use App\Models\Project;
 use App\Models\Service;
+use App\SiteTheme;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -22,7 +23,13 @@ class SiteController extends Controller
         return $this->home(true);
     }
 
-    private function home(bool $liveEdit): View
+    /** Halaman utama dengan pilihan tampilan yang belum disimpan. */
+    public function previewAppearance(Request $request): View
+    {
+        return $this->home(false, new SiteTheme(SiteTheme::appearanceFrom($request->validate(SiteTheme::rules()))));
+    }
+
+    private function home(bool $liveEdit, ?SiteTheme $theme = null): View
     {
         $settings = CompanySetting::query()->first();
         $staticContent = $settings?->public_content ?? [];
@@ -30,6 +37,7 @@ class SiteController extends Controller
 
         return view('site.home', [
             'settings' => $settings,
+            'theme' => $theme ?? SiteTheme::fromSettings($settings),
             'staticContent' => $staticContent,
             'services' => Service::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
             'projects' => Project::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),

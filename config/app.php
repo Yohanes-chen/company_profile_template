@@ -69,6 +69,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Appearance Editor
+    |--------------------------------------------------------------------------
+    |
+    | Shows the page where colors, fonts, and sections are chosen. Turn it off
+    | once the website is handed over, so the client only edits the content.
+    |
+    */
+
+    'appearance_editor' => (bool) env('APPEARANCE_EDITOR', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

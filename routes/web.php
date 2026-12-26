@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AppearanceController;
 use App\Http\Controllers\Admin\AuthenticatedSessionController;
 use App\Http\Controllers\Admin\CompanySettingController;
 use App\Http\Controllers\Admin\ContactMessageController;
@@ -29,6 +30,13 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): v
 
     Route::get('/settings', [CompanySettingController::class, 'edit'])->name('settings.edit');
     Route::put('/settings', [CompanySettingController::class, 'update'])->name('settings.update');
+
+    if (config('app.appearance_editor')) {
+        Route::get('/appearance', [AppearanceController::class, 'edit'])->name('appearance.edit');
+        Route::put('/appearance', [AppearanceController::class, 'update'])->name('appearance.update');
+        Route::get('/appearance/preview', [SiteController::class, 'previewAppearance'])->name('appearance.preview');
+    }
+
     Route::resource('services', ServiceController::class)->except('show');
     Route::resource('projects', ProjectController::class)->except('show');
 

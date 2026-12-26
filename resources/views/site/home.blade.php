@@ -28,23 +28,36 @@
             @endif
         </x-site-link>
         <nav class="topbar-nav" aria-label="Navigasi utama">
-            <x-site-link href="#about" :live-edit="$liveEdit"><x-site-text field="nav.about" :value="$staticContent['nav.about'] ?? 'Tentang'" :live-edit="$liveEdit" /></x-site-link>
-            <x-site-link href="#services" :live-edit="$liveEdit"><x-site-text field="nav.services" :value="$staticContent['nav.services'] ?? 'Layanan'" :live-edit="$liveEdit" /></x-site-link>
-            <x-site-link href="#projects" :live-edit="$liveEdit"><x-site-text field="nav.projects" :value="$staticContent['nav.projects'] ?? 'Portofolio'" :live-edit="$liveEdit" /></x-site-link>
+            @if ($theme->shows('about'))
+                <x-site-link href="#about" :live-edit="$liveEdit"><x-site-text field="nav.about" :value="$staticContent['nav.about'] ?? 'Tentang'" :live-edit="$liveEdit" /></x-site-link>
+            @endif
+            @if ($theme->shows('services'))
+                <x-site-link href="#services" :live-edit="$liveEdit"><x-site-text field="nav.services" :value="$staticContent['nav.services'] ?? 'Layanan'" :live-edit="$liveEdit" /></x-site-link>
+            @endif
+            @if ($theme->shows('projects'))
+                <x-site-link href="#projects" :live-edit="$liveEdit"><x-site-text field="nav.projects" :value="$staticContent['nav.projects'] ?? 'Portofolio'" :live-edit="$liveEdit" /></x-site-link>
+            @endif
             <x-site-link href="#contact" :live-edit="$liveEdit"><x-site-text field="nav.contact" :value="$staticContent['nav.contact'] ?? 'Kontak'" :live-edit="$liveEdit" /></x-site-link>
         </nav>
         <x-site-link class="button button-dark topbar-cta" href="#contact" :live-edit="$liveEdit"><x-site-text field="nav.cta" :value="$staticContent['nav.cta'] ?? 'Diskusikan proyek'" :live-edit="$liveEdit" /></x-site-link>
     </header>
 
     <main>
-        <section class="scene scene-hero" id="top" data-scene="hero" data-ground="#c8d7e1">
+        <section class="scene scene-hero" id="top" data-scene="hero" data-ground="{{ $theme->sceneColor('soft') }}">
             <div class="scene-stage hero-stage">
                 <div class="hero-copy" data-hero-copy>
                     <h1>@if ($liveEdit) @livewire('admin.inline-editor', ['field' => 'hero_title', 'value' => $settings?->hero_title ?? 'Membangun solusi untuk masa depan.'], key('hero-title')) @else {{ $settings?->hero_title ?? 'Membangun solusi untuk masa depan.' }} @endif</h1>
                     <p class="lead">@if ($liveEdit) @livewire('admin.inline-editor', ['field' => 'hero_description', 'value' => $settings?->hero_description ?? 'Kami membantu bisnis berkembang melalui strategi, kreativitas, dan teknologi.'], key('hero-description')) @else {{ $settings?->hero_description ?? 'Kami membantu bisnis berkembang melalui strategi, kreativitas, dan teknologi.' }} @endif</p>
                     <div class="hero-actions">
-                        <x-site-link class="button button-dark" href="#services" :live-edit="$liveEdit"><x-site-text field="hero.action_services" :value="$staticContent['hero.action_services'] ?? 'Jelajahi layanan'" :live-edit="$liveEdit" /></x-site-link>
-                        <x-site-link class="text-link" href="#about" :live-edit="$liveEdit"><x-site-text field="hero.action_about" :value="$staticContent['hero.action_about'] ?? 'Kenali kami'" :live-edit="$liveEdit" /></x-site-link>
+                        @unless ($theme->shows('services') || $theme->shows('about'))
+                            <x-site-link class="button button-dark" href="#contact" :live-edit="$liveEdit">{{ $staticContent['nav.cta'] ?? 'Diskusikan proyek' }}</x-site-link>
+                        @endunless
+                        @if ($theme->shows('services'))
+                            <x-site-link class="button button-dark" href="#services" :live-edit="$liveEdit"><x-site-text field="hero.action_services" :value="$staticContent['hero.action_services'] ?? 'Jelajahi layanan'" :live-edit="$liveEdit" /></x-site-link>
+                        @endif
+                        @if ($theme->shows('about'))
+                            <x-site-link class="text-link" href="#about" :live-edit="$liveEdit"><x-site-text field="hero.action_about" :value="$staticContent['hero.action_about'] ?? 'Kenali kami'" :live-edit="$liveEdit" /></x-site-link>
+                        @endif
                     </div>
                 </div>
 
@@ -53,7 +66,7 @@
                 @elseif ($settings?->hero_image_url)
                     <div class="hero-frame" data-hero-frame style="background-image: url('{{ $settings->hero_image_url }}')"></div>
                 @else
-                    <div class="object-slot" data-object="{{ $settings?->heroObject() ?? \App\Models\CompanySetting::DEFAULT_HERO_OBJECT }}" data-tint="#f2dc8c" data-hero-slot></div>
+                    <div class="object-slot" data-object="{{ $settings?->heroObject() ?? \App\Models\CompanySetting::DEFAULT_HERO_OBJECT }}" data-tint="{{ $theme->sceneColor('accent') }}" data-hero-slot></div>
                 @endif
 
                 <div class="hero-foot" data-hero-foot>
@@ -63,9 +76,10 @@
             </div>
         </section>
 
-        <section class="scene scene-about" id="about" data-scene="about" data-ground="#f3f4f2">
+        @if ($theme->shows('about'))
+        <section class="scene scene-about" id="about" data-scene="about" data-ground="{{ $theme->sceneColor('paper') }}">
             <div class="wrap about-layout">
-                <div class="object-slot" data-object="pebble" data-tint="#a9c3d3"></div>
+                <div class="object-slot" data-object="pebble" data-tint="{{ $theme->sceneColor('pebble') }}"></div>
                 <div class="about-copy">
                     <p class="label"><x-site-text field="about.label" :value="$staticContent['about.label'] ?? 'Tentang kami'" :live-edit="$liveEdit" /></p>
                     <h2 data-words>@if ($liveEdit) @livewire('admin.inline-editor', ['field' => 'tagline', 'value' => $settings?->tagline ?? 'Bertumbuh bersama, menciptakan perubahan.'], key('about-tagline')) @else {{ $settings?->tagline ?? 'Bertumbuh bersama, menciptakan perubahan.' }} @endif</h2>
@@ -76,8 +90,10 @@
                 </div>
             </div>
         </section>
+        @endif
 
-        <section class="scene scene-services" id="services" data-scene="services" data-settle=".8" data-ground="#f1e2ab">
+        @if ($theme->shows('services'))
+        <section class="scene scene-services" id="services" data-scene="services" data-settle=".8" data-ground="{{ $theme->sceneColor('services') }}">
             <div class="scene-stage">
                 <div class="wrap scene-heading">
                     <div>
@@ -85,7 +101,7 @@
                         <h2 class="pre-line"><x-site-text field="services.title" :value="$staticContent['services.title'] ?? 'Layanan untuk langkah'.PHP_EOL.'berikutnya.'" :live-edit="$liveEdit" /></h2>
                         <p class="scene-intro"><x-site-text field="services.intro" :value="$staticContent['services.intro'] ?? 'Dari ide awal hingga pelaksanaan, kami hadir sebagai partner di setiap tahap perjalanan.'" :live-edit="$liveEdit" /></p>
                     </div>
-                    <div class="object-slot" data-object="blossom" data-tint="#8a5a44"></div>
+                    <div class="object-slot" data-object="blossom" data-tint="{{ $theme->sceneColor('blossom') }}"></div>
                 </div>
                 <div class="wrap deck" data-deck>
                     @forelse ($services as $index => $service)
@@ -103,8 +119,10 @@
                 </div>
             </div>
         </section>
+        @endif
 
-        <section class="scene scene-projects" id="projects" data-scene="projects" data-ground="#c8d7e1">
+        @if ($theme->shows('projects'))
+        <section class="scene scene-projects" id="projects" data-scene="projects" data-ground="{{ $theme->sceneColor('soft') }}">
             <div class="scene-stage">
                 <div class="wrap scene-heading">
                     <div>
@@ -112,7 +130,7 @@
                         <h2 class="pre-line"><x-site-text field="projects.title" :value="$staticContent['projects.title'] ?? 'Ide yang menjadi'.PHP_EOL.'kenyataan.'" :live-edit="$liveEdit" /></h2>
                         <p class="scene-intro"><x-site-text field="projects.intro" :value="$staticContent['projects.intro'] ?? 'Beberapa kolaborasi yang menggambarkan cara kami berpikir dan bekerja.'" :live-edit="$liveEdit" /></p>
                     </div>
-                    <div class="object-slot" data-object="ribbon" data-tint="#f2dc8c"></div>
+                    <div class="object-slot" data-object="ribbon" data-tint="{{ $theme->sceneColor('accent') }}"></div>
                 </div>
                 <div class="gallery">
                     <div class="gallery-track" data-gallery>
@@ -148,15 +166,16 @@
                 </div>
             </div>
         </section>
+        @endif
 
-        <section class="scene scene-contact" id="contact" data-scene="contact" data-ground="#c8d7e1">
+        <section class="scene scene-contact" id="contact" data-scene="contact" data-ground="{{ $theme->sceneColor('soft') }}">
             <div class="contact-ground" data-contact-ground></div>
             <div class="wrap contact-opening">
                 <div>
                     <p class="label"><x-site-text field="contact.label" :value="$staticContent['contact.label'] ?? 'Mari terhubung'" :live-edit="$liveEdit" /></p>
                     <h2 class="pre-line"><x-site-text field="contact.title" :value="$staticContent['contact.title']" :live-edit="$liveEdit" /></h2>
                 </div>
-                <div class="object-slot" data-object="bowl" data-tint="#f2dc8c"></div>
+                <div class="object-slot" data-object="bowl" data-tint="{{ $theme->sceneColor('accent') }}"></div>
             </div>
             <div class="wrap contact-layout">
                 <div class="contact-intro">
@@ -223,6 +242,7 @@
                 'projects' => $staticContent['nav.projects'] ?? 'Portofolio',
                 'contact' => $staticContent['nav.contact'] ?? 'Kontak',
             ] as $target => $label)
+                @continue(! $theme->shows($target))
                 <a href="#{{ $target }}" @if ($loop->first) aria-current="true" @endif>
                     <span class="dock-segment"><span class="dock-fill"></span><span class="dock-label"><span>{{ $label }}</span></span></span>
                 </a>

@@ -19,9 +19,9 @@ const heroFoot = document.querySelector('[data-hero-foot]');
 const heroFrame = document.querySelector('[data-hero-frame]');
 const heroSlot = document.querySelector('[data-hero-slot]');
 const deck = document.querySelector('[data-deck]');
-const deckCards = [...deck.querySelectorAll('.deck-card')];
+const deckCards = [...document.querySelectorAll('[data-deck] .deck-card')];
 const gallery = document.querySelector('[data-gallery]');
-const galleryCards = [...gallery.querySelectorAll('.gallery-card')];
+const galleryCards = [...document.querySelectorAll('[data-gallery] .gallery-card')];
 const contactGround = document.querySelector('[data-contact-ground]');
 const statement = document.querySelector('[data-words]');
 const canvas = document.querySelector('[data-site-object]');
@@ -53,7 +53,7 @@ let slowFrames = 0;
 
 if (motion) {
     root.classList.add('motion');
-    words = splitWords(statement);
+    words = statement ? splitWords(statement) : [];
 }
 
 const siteObject = canvas ? createSiteObject(canvas) : null;
@@ -105,7 +105,7 @@ function measure() {
 
         heroPinned = pinWhenItFits(sceneByName.hero);
         const deckPinned = deckCards.length > 1 && pinWhenItFits(sceneByName.services);
-        const deckBox = deck.getBoundingClientRect();
+        const deckBox = deck?.getBoundingClientRect();
         deckOffsets = deckPinned ? deckCards.map((card) => {
             const box = card.getBoundingClientRect();
 
@@ -118,7 +118,7 @@ function measure() {
         const galleryPinned = galleryCards.length > 1 && pinWhenItFits(sceneByName.projects);
         galleryTravel = galleryPinned ? Math.max(gallery.offsetWidth - viewportWidth, 0) : 0;
         cardCenters = galleryPinned ? galleryCards.map((card) => card.offsetLeft + card.offsetWidth / 2) : [];
-        sceneByName.projects.element.style.setProperty('--travel', `${galleryTravel}px`);
+        sceneByName.projects?.element.style.setProperty('--travel', `${galleryTravel}px`);
 
         if (heroFrame) {
             const box = heroFrame.getBoundingClientRect();
@@ -166,12 +166,20 @@ function renderHero(scroll) {
 }
 
 function renderStatement(scroll) {
+    if (!words.length) {
+        return;
+    }
+
     const start = sceneByName.about.top - viewportHeight * 0.45;
     const progress = clamp((scroll - start) / (viewportHeight * 0.6));
     words.forEach((word, index) => word.style.setProperty('--lit', clamp(progress * (words.length + 2) - index)));
 }
 
 function renderDeck(scroll) {
+    if (!deckOffsets.length) {
+        return;
+    }
+
     const progress = sceneProgress(sceneByName.services, scroll);
     const last = deckOffsets.length - 1;
     deckOffsets.forEach((offset, index) => {
@@ -344,7 +352,7 @@ document.addEventListener('click', (event) => {
 });
 
 // Kartu galeri yang mendapat fokus keyboard dibawa ke tengah layar.
-gallery.addEventListener('focusin', (event) => {
+gallery?.addEventListener('focusin', (event) => {
     const index = galleryCards.findIndex((card) => card.contains(event.target));
 
     if (index >= 0 && galleryTravel > 0) {

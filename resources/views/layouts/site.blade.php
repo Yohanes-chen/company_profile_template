@@ -13,15 +13,16 @@
     <meta property="og:url" content="{{ route('home') }}">
     <meta property="og:image" content="{{ url($sharing->share_image_url ?: asset('images/share-default.jpg')) }}">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="#c8d7e1">
+    <meta name="theme-color" content="{{ $theme->sceneColor('soft') }}">
     <title>{{ $settings?->company_name ?? config('app.name') }}</title>
-    <link rel="icon" href="{{ $sharing->logo_url ?: asset('favicon.svg') }}">
+    <link rel="icon" href="{{ $sharing->logo_url ?: $theme->favicon() }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    <link href="{{ $theme->fontUrl() }}" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/template.css') }}">
     <link rel="stylesheet" href="{{ asset('css/site.css') }}">
-    @if ($services->contains(fn ($service) => filled($service->illustration)))
+    <style>{!! $theme->css() !!}</style>
+    @if ($theme->shows('services') && $services->contains(fn ($service) => filled($service->illustration)))
         <script type="module" src="{{ asset('js/service-illustrations.js') }}"></script>
     @endif
     @if ($liveEdit ?? false)
