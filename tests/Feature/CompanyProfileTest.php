@@ -42,6 +42,40 @@ class CompanyProfileTest extends TestCase
             ->assertDontSee('Admin');
     }
 
+    public function test_homepage_shows_the_3d_object_until_a_hero_image_is_set(): void
+    {
+        $settings = CompanySetting::query()->create([
+            'company_name' => 'Contoh Perusahaan',
+            'hero_title' => 'Solusi untuk bisnis',
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('data-hero-slot', false)
+            ->assertDontSee('data-hero-frame', false);
+
+        $settings->update(['hero_image_url' => 'https://example.com/hero.jpg']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('https://example.com/hero.jpg')
+            ->assertSee('data-hero-frame', false)
+            ->assertDontSee('data-hero-slot', false);
+    }
+
+    public function test_live_edit_page_leaves_out_scroll_effects_and_the_scroll_tracker(): void
+    {
+        $this->get(route('home'))
+            ->assertSee('js/scroll-effects.js', false)
+            ->assertSee('data-dock', false);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('admin.live-edit'))
+            ->assertOk()
+            ->assertDontSee('js/scroll-effects.js', false)
+            ->assertDontSee('data-dock', false);
+    }
+
     public function test_contact_form_stores_a_message(): void
     {
         $this->post(route('contact.store'), [
@@ -58,6 +92,14 @@ class CompanyProfileTest extends TestCase
             'subject' => 'Kerja sama',
             'is_read' => false,
         ]);
+    }
+
+    public function test_contact_success_page_disables_smooth_scrolling(): void
+    {
+        $this->withSession(['contact_sent' => true])
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('class="contact-submitted"', false);
     }
 
     public function test_admin_routes_require_authentication_and_allow_service_management(): void
