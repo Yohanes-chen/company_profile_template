@@ -43,6 +43,32 @@ class HeroImageEditorTest extends TestCase
         Storage::disk('public')->assertExists($imagePath);
     }
 
+    public function test_replacing_hero_image_deletes_the_previous_local_file(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create();
+        $oldImagePath = 'company-profile/old-hero.png';
+        Storage::disk('public')->put($oldImagePath, 'old hero image');
+        CompanySetting::query()->create([
+            'company_name' => 'Contoh Perusahaan',
+            'hero_title' => 'Judul hero',
+            'hero_image_url' => Storage::disk('public')->url($oldImagePath),
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(HeroImageEditor::class)
+            ->call('openPicker')
+            ->set('photo', UploadedFile::fake()->image('hero.png', 1600, 1200))
+            ->call('save')
+            ->assertSet('saved', true);
+
+        $settings = CompanySetting::query()->firstOrFail();
+        $newImagePath = str_replace('/storage/', '', (string) parse_url($settings->hero_image_url, PHP_URL_PATH));
+
+        Storage::disk('public')->assertMissing($oldImagePath);
+        Storage::disk('public')->assertExists($newImagePath);
+    }
+
     public function test_hero_image_below_minimum_dimensions_is_rejected(): void
     {
         Storage::fake('public');

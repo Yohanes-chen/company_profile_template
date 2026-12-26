@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\CompanySetting;
+use App\Models\Project;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
@@ -11,6 +12,7 @@ use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
+use RuntimeException;
 
 class HeroImageEditor extends Component
 {
@@ -76,23 +78,65 @@ class HeroImageEditor extends Component
         $path = $this->photo?->storePublicly('company-profile', 'public');
 
         if (! is_string($path)) {
-            throw new \RuntimeException('Gagal menyimpan gambar hero ke storage publik.');
+            throw new RuntimeException('Gagal menyimpan gambar hero ke storage publik.');
         }
 
         $settings = CompanySetting::query()->first() ?? new CompanySetting(self::DEFAULTS);
+        $oldImageUrl = $settings->hero_image_url;
         $settings->hero_image_url = Storage::disk('public')->url($path);
 
         if (! $settings->save()) {
             Storage::disk('public')->delete($path);
 
-            throw new \RuntimeException('Gagal menyimpan URL gambar hero ke pengaturan perusahaan.');
+            throw new RuntimeException('Gagal menyimpan URL gambar hero ke pengaturan perusahaan.');
         }
 
+        $this->deleteUnusedStoredImage($oldImageUrl);
         $this->imageUrl = $settings->hero_image_url;
         $this->showPicker = false;
         $this->saved = true;
         $this->reset('photo');
         $this->resetValidation();
+    }
+
+    private function deleteUnusedStoredImage(?string $imageUrl): void
+    {
+        if ($imageUrl === null || $imageUrl === '') {
+            return;
+        }
+
+        $storageUrl = rtrim(Storage::disk('public')->url(''), '/').'/';
+
+        if (! str_starts_with($imageUrl, $storageUrl)) {
+            return;
+        }
+
+        $path = substr($imageUrl, strlen($storageUrl));
+        $directoryPrefix = 'company-profile/';
+
+        if (! str_starts_with($path, $directoryPrefix)) {
+            return;
+        }
+
+        $filename = substr($path, strlen($directoryPrefix));
+
+        if (preg_match('/\A[a-z0-9][a-z0-9._-]*\.(?:jpe?g|png|webp)\z/i', $filename) !== 1) {
+            return;
+        }
+
+        $settingsStillUseImage = CompanySetting::query()
+            ->where('logo_url', $imageUrl)
+            ->orWhere('hero_image_url', $imageUrl)
+            ->exists();
+        $projectsStillUseImage = Project::query()->where('image_url', $imageUrl)->exists();
+
+        if ($settingsStillUseImage || $projectsStillUseImage) {
+            return;
+        }
+
+        if (! Storage::disk('public')->delete($path)) {
+            throw new RuntimeException('Gagal menghapus gambar hero lama dari storage publik.');
+        }
     }
 
     private function ensureAuthorized(): void

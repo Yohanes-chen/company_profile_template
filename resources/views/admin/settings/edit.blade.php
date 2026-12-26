@@ -4,7 +4,7 @@
     <div class="page-heading">
         <div><p class="eyebrow">KONTEN WEBSITE</p><h1>Pengaturan perusahaan</h1><p>Informasi ini akan tampil di halaman utama.</p></div>
     </div>
-    <form action="{{ route('admin.settings.update') }}" method="post" class="admin-panel admin-form settings-form">
+    <form action="{{ route('admin.settings.update') }}" method="post" enctype="multipart/form-data" class="admin-panel admin-form settings-form">
         @csrf
         @method('put')
         <div class="form-section-heading"><h2>Identitas perusahaan</h2><p>Nama, ringkasan, dan informasi kontak.</p></div>
@@ -20,8 +20,8 @@
         <div class="admin-form-grid">
             <label class="form-span">Judul utama<input name="hero_title" value="{{ old('hero_title', $settings->hero_title) }}" required maxlength="180">@error('hero_title')<span class="field-error">{{ $message }}</span>@enderror</label>
             <label class="form-span">Deskripsi<textarea name="hero_description" rows="3" maxlength="2000">{{ old('hero_description', $settings->hero_description) }}</textarea>@error('hero_description')<span class="field-error">{{ $message }}</span>@enderror</label>
-            <label class="form-span">URL gambar hero <span class="optional">(opsional)</span><input type="url" name="hero_image_url" value="{{ old('hero_image_url', $settings->hero_image_url) }}" maxlength="2048" placeholder="https://...">@error('hero_image_url')<span class="field-error">{{ $message }}</span>@enderror</label>
-            <label class="form-span">URL logo <span class="optional">(opsional)</span><input type="url" name="logo_url" value="{{ old('logo_url', $settings->logo_url) }}" maxlength="2048" placeholder="https://...">@error('logo_url')<span class="field-error">{{ $message }}</span>@enderror</label>
+            <label class="form-span">Gambar hero <span class="optional">(opsional, JPG/PNG/WebP, maks. 5 MB, 800 × 500–6000 × 6000 px; tanpa file baru, gambar lama tetap digunakan)</span><input type="file" name="hero_image" accept="image/jpeg,image/png,image/webp">@if ($settings->hero_image_url)<img class="admin-image-preview" src="{{ $settings->hero_image_url }}" alt="Gambar hero saat ini">@endif @error('hero_image')<span class="field-error">{{ $message }}</span>@enderror</label>
+            <label class="form-span">Logo <span class="optional">(opsional, JPG/PNG/WebP, maks. 5 MB; tanpa file baru, gambar lama tetap digunakan)</span><input type="file" name="logo" accept="image/jpeg,image/png,image/webp">@if ($settings->logo_url)<img class="admin-image-preview" src="{{ $settings->logo_url }}" alt="Logo saat ini">@endif @error('logo')<span class="field-error">{{ $message }}</span>@enderror</label>
         </div>
         <div class="form-section-heading"><h2>Sosial media</h2><p>Tambahkan tautan profil perusahaan jika tersedia.</p></div>
         <div class="admin-form-grid">

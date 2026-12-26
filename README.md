@@ -102,11 +102,11 @@ File `.env`, `vendor/`, dan database SQLite lokal tidak ikut di-push.
 
 ## Mengelola konten
 
-- **Pengaturan perusahaan**: nama, tagline, deskripsi, kontak, logo/gambar, dan media sosial.
+- **Pengaturan perusahaan**: nama, tagline, deskripsi, kontak, media sosial, serta unggah logo dan gambar hero (JPG, PNG, atau WebP; maksimal 5 MB). Gambar hero harus berukuran minimal 800 × 500 px dan maksimal 6000 × 6000 px.
 - **Layanan**: tambah, ubah, hapus, atur urutan, atau sembunyikan layanan.
-- **Portofolio**: tambah, ubah, hapus, atur urutan, atau sembunyikan proyek.
+- **Portofolio**: tambah, ubah, hapus, atur urutan, sembunyikan proyek, dan unggah gambar proyek (JPG, PNG, atau WebP; maksimal 5 MB).
 - **Pesan masuk**: formulir kontak publik tersimpan di dashboard admin.
-- **Live Edit Website**: setelah login admin, edit teks yang tampil di halaman publik langsung dari `/admin/live-edit`. Ini mencakup teks profil, navigasi, judul bagian, tombol, label formulir, serta judul, kategori, dan deskripsi layanan maupun portofolio. Teks halaman umum disimpan di `company_settings.public_content`; data layanan dan portofolio disimpan pada data masing-masing. Klik teks yang ditandai, ubah nilainya, lalu simpan. Klik gambar hero untuk mengunggah JPG, PNG, atau WebP (maksimal 5 MB; minimal 800 × 500 px, maksimal 6000 × 6000 px; rekomendasi 1600 × 1200 px). Jalankan `php artisan storage:link` agar gambar yang diunggah dapat ditampilkan dari public storage.
+- **Live Edit Website**: setelah login admin, edit teks yang tampil di halaman publik langsung dari `/admin/live-edit`. Ini mencakup teks profil, navigasi, judul bagian, tombol, label formulir, serta judul, kategori, dan deskripsi layanan maupun portofolio. Teks halaman umum disimpan di `company_settings.public_content`; data layanan dan portofolio disimpan pada data masing-masing. Klik teks yang ditandai, ubah nilainya, lalu simpan. Gambar hero juga dapat diganti dari halaman ini. Saat gambar lokal diganti, file lama dihapus jika sudah tidak digunakan; URL eksternal dan gambar yang masih dipakai tetap dipertahankan. Jalankan `php artisan storage:link` agar gambar yang diunggah dapat ditampilkan dari public storage.
 
 Data contoh pengaturan, layanan, dan portofolio dibuat oleh seeder. Ubah atau hapus melalui dashboard. Untuk menyesuaikan tampilan, mulai dari `resources/views/site/home.blade.php` dan `public/css/template.css`.
 
